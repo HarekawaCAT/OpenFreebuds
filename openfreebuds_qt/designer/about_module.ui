@@ -120,7 +120,7 @@
          <string notr="true"/>
         </property>
         <property name="text">
-         <string notr="true">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;by melianmiko and &lt;a href=&quot;https://github.com/melianmiko/OpenFreebuds/graphs/contributors&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#3586ff;&quot;&gt;contributors&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string notr="true">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;by melianmiko and &lt;a href=&quot;https://github.com/melianmiko/OpenFreebuds/graphs/contributors&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#3586ff;&quot;&gt;contributors&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Redesign by HarekawaCAT&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
        </widget>
       </item>

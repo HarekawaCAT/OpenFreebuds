@@ -19,3 +19,7 @@
 # Portable mode data
 /data
 /is_portable
+/.venv314
+/.wheels
+/scripts/windows/build
+/scripts/windows/dist

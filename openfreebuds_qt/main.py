@@ -16,6 +16,7 @@ from openfreebuds_qt.app.dialog.first_run import OfbQtFirstRunDialog
 from openfreebuds_qt.app.main import OfbQtMainWindow
 from openfreebuds_qt.config import OfbQtConfigParser, ConfigLock
 from openfreebuds_qt.constants import IGNORED_LOG_TAGS, I18N_PATH
+from openfreebuds_qt.theme import apply_theme
 from openfreebuds_qt.generic import IOfbQtApplication
 from openfreebuds_qt.tray.main import OfbTrayIcon
 from openfreebuds_qt.utils import OfbQtDeviceAutoSelect, OfbQtHotkeyService, list_available_locales
@@ -67,6 +68,7 @@ class OfbQtApplication(IOfbQtApplication):
         # Qt base configs
         self.setApplicationName("OpenFreebuds")
         self.setDesktopFileName("pw.mmk.OpenFreebuds")
+        apply_theme(self)
 
         # Qt i18n
         locale = self._detect_locale()
@@ -82,6 +84,11 @@ class OfbQtApplication(IOfbQtApplication):
         self.event_loop = QEventLoop(self)
         self.close_event = asyncio.Event()
         self.aboutToQuit.connect(self.close_event.set)
+
+    def show_tray_popup(self):
+        """Show the tray popup panel (used by the automation service)."""
+        if self.tray is not None:
+            self.tray.show_popup()
 
     @staticmethod
     def start(args):
@@ -101,7 +108,7 @@ class OfbQtApplication(IOfbQtApplication):
             log.info(f"app_root={APP_ROOT}, storage_path={STORAGE_PATH}")
 
             # Initialize services
-            self.automation = OfbQtAutomationService.get_instance(self.ofb)
+            self.automation = OfbQtAutomationService.get_instance(self.ofb, self)
             self.hotkeys = OfbQtHotkeyService.get_instance(self.ofb)
             self.mpris = OfbQtMPRISHelperService.get_instance(self.ofb)
             self.auto_select = OfbQtDeviceAutoSelect(self.ofb)

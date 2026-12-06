@@ -182,13 +182,13 @@
              <property name="minimumSize">
               <size>
                <width>22</width>
-               <height>32</height>
+               <height>26</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
                <width>22</width>
-               <height>32</height>
+               <height>26</height>
               </size>
              </property>
              <property name="styleSheet">

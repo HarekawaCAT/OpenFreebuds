@@ -28,7 +28,10 @@ class OfbQtSettingsTabHelper:
 
             self.root, self.root_layout = widget_with_layout(parent, QBoxLayout.Direction.Down)
             self.list_item: OfbQListHeader = OfbQListHeader(self.root, self.root.tr(label)) if label else None
-            self.root_layout.addWidget(self.list_item)
+            # Sections without a label have no header, and QBoxLayout logs a
+            # "Cannot add a null widget" warning if we hand it None.
+            if self.list_item is not None:
+                self.root_layout.addWidget(self.list_item)
 
         def set_visible(self, visible: bool):
             self.root.setVisible(visible)
@@ -38,7 +41,8 @@ class OfbQtSettingsTabHelper:
         self.root = body_root
 
         self.root_layout = QBoxLayout(QBoxLayout.Direction.Down)
-        self.root_layout.setContentsMargins(0, 0, 0, 0)
+        # No padding would glue every settings page to the window edge.
+        self.root_layout.setContentsMargins(16, 12, 16, 12)
         self.root_layout.setSpacing(0)
         self.root.setLayout(self.root_layout)
 

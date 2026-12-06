@@ -2,7 +2,7 @@ import json
 
 from PIL import ImageQt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QListWidgetItem, QMessageBox
+from PyQt6.QtWidgets import QListWidgetItem, QMessageBox, QSizePolicy
 from qasync import asyncSlot
 
 from openfreebuds.utils.logger import create_logger
@@ -22,6 +22,37 @@ class OfbQtDualConnectModule(Ui_OfbQtDualConnectModule, OfbQtCommonModule):
         self._all_data: list[tuple[str, dict]] = []
 
         self.setupUi(self)
+
+        # Long device names and MAC addresses used to widen the right-hand
+        # pane past the window edge. Two things fight wrapping here: Chinese
+        # text has no break opportunities, so the minimum size hint stays at
+        # a full line; and the .ui pins these labels to a fixed height, which
+        # leaves no room for a second line. Force height-for-width so the
+        # layout actually grows them vertically instead of clipping.
+        wrap_policy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        wrap_policy.setHeightForWidth(True)
+        for label in (self.label_3, self.current_device_name, self.current_device_address):
+            label.setWordWrap(True)
+            label.setMinimumWidth(0)
+            label.setSizePolicy(wrap_policy)
+        self.widget.setMinimumWidth(0)
+        self.widget.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Expanding)
+
+        # The .ui pins the list to 220/240px, which elides long names like
+        # "MatePad Pro CAT Special Edition". Raise the cap and let the grid
+        # hand it whatever fits; the detail pane keeps a floor so it never
+        # collapses on narrow windows.
+        list_parent = self.devices_list.parentWidget()
+        if list_parent is not None:
+            list_parent.setMaximumWidth(300)
+        self.devices_list.setMaximumWidth(300)
+        self.widget.setMinimumWidth(240)
+
+        # The right pane's layout has zero margins, which presses the
+        # checkboxes against the pane edge.
+        pane_layout = self.widget.layout()
+        if pane_layout is not None:
+            pane_layout.setContentsMargins(10, 0, 10, 0)
 
     async def update_ui(self, event: OfbCoreEvent):
         async with qt_error_handler("OfbQtDualConnectModule_UpdateUi", self.ctx):

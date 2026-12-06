@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="zh_CN" sourcelanguage="en_US">
   <context>
     <name>Dialog</name>
@@ -1299,4 +1298,4 @@
         <source>Enable low-latency mode</source>
         <translation>启用低延迟模式</translation>
     </message>
-</context></TS>
+</context><context><name>OfbTrayPopup</name><message><source>Off</source><translation>关闭</translation></message><message><source>Transparency</source><translation>透传</translation></message><message><source>Charging case</source><translation>充电盒</translation></message><message><source>Left</source><translation>左耳</translation></message><message><source>Right</source><translation>右耳</translation></message><message><source>Cancellation</source><translation>降噪</translation></message><message><source>Open settings</source><translation>打开设置</translation></message><message><source>Noise control</source><translation>降噪控制</translation></message></context></TS>

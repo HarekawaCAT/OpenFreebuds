@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="zh_CN" sourcelanguage="en_US">
   <context>
     <name>Dialog</name>
@@ -1299,4 +1298,4 @@
         <source>Enable low-latency mode</source>
         <translation>Düşük gecikme modunu etkinleştirin</translation>
     </message>
-</context></TS>
+</context><context><name>OfbTrayPopup</name><message><source>Left</source><translation>Sol</translation></message><message><source>Right</source><translation>Sağ</translation></message><message><source>Charging case</source><translation>Şarj kutusu</translation></message><message><source>Cancellation</source><translation>Gürültü engelleme</translation></message><message><source>Off</source><translation>Kapalı</translation></message><message><source>Transparency</source><translation>Şeffaflık</translation></message><message><source>Open settings</source><translation>Ayarları aç</translation></message><message><source>Noise control</source><translation>Gürültü kontrolü</translation></message></context></TS>

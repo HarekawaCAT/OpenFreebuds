@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1">
   <extra-po-header_comment>#</extra-po-header_comment>
   <context>
@@ -1300,4 +1299,4 @@
         <source>Enable low-latency mode</source>
         <translation>Ativar o modo de baixa latência</translation>
     </message>
-</context></TS>
+</context><context><name>OfbTrayPopup</name><message><source>Left</source><translation>Esquerdo</translation></message><message><source>Right</source><translation>Direito</translation></message><message><source>Charging case</source><translation>Estojo de carga</translation></message><message><source>Cancellation</source><translation>Cancelamento de ruído</translation></message><message><source>Off</source><translation>Desativado</translation></message><message><source>Transparency</source><translation>Transparência</translation></message><message><source>Open settings</source><translation>Abrir configurações</translation></message><message><source>Noise control</source><translation>Controle de ruído</translation></message></context></TS>

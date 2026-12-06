@@ -19,8 +19,11 @@ class OfbQtAutomationModule(Ui_OfbQtAutomationModule, OfbQtCommonModule):
 
         self.config = OfbQtConfigParser.get_instance()
         self.shortcut_names = get_shortcut_names()
+        # "show_tray_popup" is an app-level action, not a device shortcut, so it
+        # rides along in the same combo but is handled by the automation service.
         self.available_shortcuts = [
             False,
+            "show_tray_popup",
             *[x for x in OfbShortcuts.all() if x not in self.banned_shortcuts]
         ]
 
@@ -36,7 +39,11 @@ class OfbQtAutomationModule(Ui_OfbQtAutomationModule, OfbQtCommonModule):
             self.config.save()
 
         for shortcut in self.available_shortcuts:
-            select_box.addItem(self.shortcut_names.get(shortcut, shortcut) or self.tr("Disabled"))
+            if shortcut == "show_tray_popup":
+                label = self.tr("Show OpenFreebuds popup")
+            else:
+                label = self.shortcut_names.get(shortcut, shortcut) or self.tr("Disabled")
+            select_box.addItem(label)
 
         select_box.setCurrentIndex(
             self.available_shortcuts.index(self.config.get("automation", prop_name, False))

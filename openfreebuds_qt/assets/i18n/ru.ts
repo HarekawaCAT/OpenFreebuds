@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="ru_RU">
     <extra-po-header_comment>#</extra-po-header_comment>
 <context>
@@ -1300,4 +1299,4 @@
         <source>Enable low-latency mode</source>
         <translation>Включить режим низкой задержки</translation>
     </message>
-</context></TS>
+</context><context><name>OfbTrayPopup</name><message><source>Left</source><translation>Левый</translation></message><message><source>Right</source><translation>Правый</translation></message><message><source>Charging case</source><translation>Зарядный чехол</translation></message><message><source>Cancellation</source><translation>Шумоподавление</translation></message><message><source>Off</source><translation>Выкл.</translation></message><message><source>Transparency</source><translation>Прозрачность</translation></message><message><source>Open settings</source><translation>Открыть настройки</translation></message><message><source>Noise control</source><translation>Управление шумом</translation></message></context></TS>

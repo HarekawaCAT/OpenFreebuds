@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1">
   <context>
     <name>Dialog</name>
@@ -1299,4 +1298,4 @@
         <source>Enable low-latency mode</source>
         <translation type="unfinished" />
     </message>
-</context></TS>
+</context><context><name>OfbTrayPopup</name><message><source>Left</source><translation>Left</translation></message><message><source>Right</source><translation>Right</translation></message><message><source>Charging case</source><translation>Charging case</translation></message><message><source>Cancellation</source><translation>Noise cancelling</translation></message><message><source>Off</source><translation>Off</translation></message><message><source>Transparency</source><translation>Transparency</translation></message><message><source>Open settings</source><translation>Open settings</translation></message><message><source>Noise control</source><translation>Noise control</translation></message></context></TS>

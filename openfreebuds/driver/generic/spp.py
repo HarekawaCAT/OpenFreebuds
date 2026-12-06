@@ -14,7 +14,7 @@ class OfbDriverSppGeneric(OfbDriverGeneric):
         super().__init__(address)
         self.__task_recv: asyncio.Task | None = None
 
-        self._spp_service_port: int = 1
+        self._spp_service_port: int = 16
         self._spp_connect_delay: int = 0
         self._writer: asyncio.StreamWriter | None = None
 

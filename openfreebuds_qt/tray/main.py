@@ -13,7 +13,8 @@ from openfreebuds_qt.config.main import OfbQtConfigParser
 from openfreebuds_qt.generic import IOfbQtApplication
 from openfreebuds_qt.generic import IOfbTrayIcon
 from openfreebuds_qt.tray.menu import OfbQtTrayMenu
-from openfreebuds_qt.tray.battery import battery_levels, battery_style, percentage_icon
+from openfreebuds_qt.tray.popup import OfbTrayPopup
+from openfreebuds_qt.tray.battery import battery_levels, battery_style, percentage_icon, stacked_percentage_icon
 from openfreebuds_qt.utils import OfbCoreEvent, qt_error_handler, create_tray_icon
 
 try:
@@ -22,6 +23,13 @@ except ImportError:
     LowBatteryOverlay = None
 
 log = create_logger("OfbTrayIcon")
+
+# Low-battery tinting: the digits themselves take the warning colour, which
+# needs no extra badge and stays readable at tray size.
+WARN_BATTERY_THRESHOLD = 20
+WARN_BATTERY_COLOR = "#faad14"
+LOW_BATTERY_THRESHOLD = 10
+LOW_BATTERY_COLOR = "#ff4d4f"
 
 
 class OfbTrayIcon(IOfbTrayIcon):
@@ -55,6 +63,7 @@ class OfbTrayIcon(IOfbTrayIcon):
         self.setContextMenu(self.menu)
         self._battery_icons = {}
         self._battery_icon_values = {}
+        self._popup: Optional[OfbTrayPopup] = None
 
     @asyncSlot(QSystemTrayIcon.ActivationReason)
     async def _on_click(self, reason):
@@ -134,33 +143,83 @@ class OfbTrayIcon(IOfbTrayIcon):
             "right": self.tr("Right earbud"),
             "case": self.tr("Charging case"),
         }
-        theme = self.config.get_tray_icon_theme() if levels else None
-        device_name, _ = await self.ofb.get_device_tags() if levels else ("", "")
-        for key, icon in self._battery_icons.items():
-            if key not in levels:
+
+        # Single tray icon: left earbud on top, right earbud below, each
+        # prefixed with L/R so the two rows are distinguishable. Falls back to
+        # the case level when the buds report nothing.
+        pair = [key for key in ("left", "right") if key in levels]
+        values = [levels[key] for key in pair]
+        # NB: not "labels" — that name already holds the tooltip dictionary.
+        prefixes = [{"left": "L", "right": "R"}[key] for key in pair]
+        if not values and "case" in levels:
+            values = [levels["case"]]
+            prefixes = ["C"]
+
+        icon = self._battery_icons.get("stacked")
+        if not values:
+            if icon is not None:
                 icon.hide()
-        for key, level in levels.items():
-            text_color, background_color, transparent, font_scale, bold = battery_style(self.config, key)
-            if transparent:
-                background_color = None
-            if key not in self._battery_icons:
-                icon = QSystemTrayIcon(self)
-                icon.setContextMenu(self.menu)
-                icon.activated.connect(self._on_battery_click)
-                self._battery_icons[key] = icon
-            icon = self._battery_icons[key]
-            appearance = (level, theme, text_color, background_color, font_scale, bold)
-            if self._battery_icon_values.get(key) != appearance:
-                icon.setIcon(percentage_icon(*appearance))
-                self._battery_icon_values[key] = appearance
-            icon.setToolTip(f"{device_name} — {labels[key]}: {level}%")
-            icon.show()
+            # Nothing to show: fall back to the headset icon so there is still
+            # a tray entry to click.
+            self.setVisible(True)
+            return
+
+        theme = self.config.get_tray_icon_theme()
+        device_name, _ = await self.ofb.get_device_tags()
+        # The icon sits directly on the taskbar, so keep it transparent and let
+        # the configured text colour carry the digits.
+        # Empty key: read the shared tray_battery_* settings only. Passing
+        # "left" would let legacy per-component values win over what the
+        # settings page now writes.
+        text_color, _shared_bg, _transparent, font_scale, bold = battery_style(self.config, "")
+        background_color = None
+
+        # Tint the digits when the weakest component drops low. Deliberately
+        # driven by the minimum, so a full left bud never masks a dying right.
+        # Both colours are configurable from the Tray battery settings page.
+        lowest = min(values)
+        warn_color = self.config.get("ui", "tray_battery_warn_color", WARN_BATTERY_COLOR)
+        low_color = self.config.get("ui", "tray_battery_low_color", LOW_BATTERY_COLOR)
+        if lowest <= LOW_BATTERY_THRESHOLD:
+            text_color = low_color
+        elif lowest <= WARN_BATTERY_THRESHOLD:
+            text_color = warn_color
+
+        if icon is None:
+            icon = QSystemTrayIcon(self)
+            icon.setContextMenu(self.menu)
+            icon.activated.connect(self._on_battery_click)
+            self._battery_icons["stacked"] = icon
+
+        appearance = (
+            tuple(values), theme, text_color, background_color,
+            font_scale, bold, tuple(prefixes),
+        )
+        if self._battery_icon_values.get("stacked") != appearance:
+            icon.setIcon(stacked_percentage_icon(*appearance))
+            self._battery_icon_values["stacked"] = appearance
+
+        parts = [f"{labels[key]}: {levels[key]}%" for key in ("left", "right", "case") if key in levels]
+        icon.setToolTip(f"{device_name} — " + ", ".join(parts))
+        icon.show()
+
+        # The battery icon already carries the same context menu and click
+        # handler, so hide the headset icon to avoid two entries in the tray.
+        self.setVisible(False)
+
+    def show_popup(self):
+        """Toggle the popup panel (tray click and automation share this)."""
+        if self._popup is None:
+            self._popup = OfbTrayPopup(self.ctx)
+        if self._popup.isVisible():
+            self._popup.hide()
+        else:
+            self._popup.show_near_tray()
 
     def _on_battery_click(self, reason):
-        if reason == self.ActivationReason.Trigger:
-            self.ctx.main_window.show()
-            self.ctx.main_window.raise_()
-            self.ctx.main_window.activateWindow()
+        if reason != self.ActivationReason.Trigger:
+            return
+        self.show_popup()
 
     async def _get_tooltip_text(self, event: OfbCoreEvent):
         """

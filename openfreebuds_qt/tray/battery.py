@@ -1,4 +1,4 @@
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPixmap
 
 
@@ -63,4 +63,69 @@ def percentage_icon(level: int, theme: str, text_color=None, background_color=No
         painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, text)
         painter.end()
         icon.addPixmap(pixmap)
+    return icon
+
+
+def stacked_percentage_icon(
+    values,
+    theme: str,
+    text_color=None,
+    background_color=None,
+    font_scale=100,
+    bold=True,
+    labels=None,
+) -> QIcon:
+    """Render several levels stacked top-to-bottom in a single tray icon.
+
+    Each number gets an equal vertical slot and is sized to the largest font
+    that still fits both the icon width and its own slot height, so the digits
+    fill the tray area instead of floating in it.
+
+    ``labels`` optionally prefixes each row ("L"/"R") so the two earbuds are
+    distinguishable at a glance.
+    """
+    values = [v for v in values if isinstance(v, int)]
+    if not values:
+        return QIcon()
+
+    icon = QIcon()
+    count = len(values)
+
+    for size in (16, 20, 24, 32, 48, 64):
+        pixmap = QPixmap(size, size)
+        background = QColor(background_color) if isinstance(background_color, str) else QColor()
+        pixmap.fill(background if background.isValid() else Qt.GlobalColor.transparent)
+
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+        foreground = QColor(text_color) if isinstance(text_color, str) else QColor()
+        painter.setPen(foreground if foreground.isValid() else QColor(
+            "#161616" if theme == "dark" else "#ffffff"
+        ))
+
+        font = QFont("Segoe UI")
+        font.setBold(bold)
+        slot = size / count
+
+        for index, value in enumerate(values):
+            prefix = labels[index] if labels and index < len(labels) else ""
+            text = f"{prefix}  {value}" if prefix else str(value)
+            # Search from well above the slot height so the glyphs can bleed a
+            # little into the neighbouring slot and actually fill the tray.
+            for pixels in range(max(4, int(slot * 1.5)), 3, -1):
+                font.setPixelSize(pixels)
+                metrics = QFontMetrics(font)
+                if metrics.horizontalAdvance(text) <= size and metrics.height() <= slot * 1.1:
+                    break
+            font.setPixelSize(max(4, round(font.pixelSize() * font_scale / 100)))
+            painter.setFont(font)
+            painter.drawText(
+                QRectF(0, index * slot, size, slot),
+                Qt.AlignmentFlag.AlignCenter,
+                text,
+            )
+
+        painter.end()
+        icon.addPixmap(pixmap)
+
     return icon

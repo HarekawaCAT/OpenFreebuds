@@ -17,6 +17,41 @@
 </p>
 </div>
 
+> [!IMPORTANT]
+> **This is a modified fork, not the upstream project.**
+>
+> Original: [melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) by MelianMiko.
+> This fork lives at [HarekawaCAT/OpenFreebuds](https://github.com/HarekawaCAT/OpenFreebuds)
+> and adds the redesign described below. All device protocol work, driver
+> implementations and reverse-engineering remain the original author's.
+>
+> 这是一个**修改版分支**，不是上游项目。原作者为 MelianMiko，本分支仅增加了
+> 下方列出的界面重设计。设备协议、驱动实现与逆向工作全部来自原作者。
+
+## What this fork changes / 本分支的改动
+
+**Interface**
+- Global light theme applied through `QPalette` + a single global stylesheet (`theme.py`), instead of per-widget styling
+- Battery and ANC glyphs rendered from SVG (`utils/svg_icon.py`), recoloured to follow the theme
+- Animated pill-shaped ANC mode selector (`app/widget/anc_segment.py`) replacing the three separate toggle buttons
+- Spacing and long-text wrapping fixes in the settings pages
+
+**System tray**
+- The per-component numeric icons are merged into **one** icon: left earbud on top, right earbud below, with `L`/`R` prefixes and digit-sized-to-fit rendering
+- Optional low-battery colouring (configurable thresholds at 20% and 10%)
+- New popup panel (`tray/popup.py`): click the tray icon to open battery levels, ANC switch and a settings shortcut
+- `Tray battery` settings page simplified — per-component customisation, background colour and the preview block were removed
+
+**Automation & i18n**
+- New automation action: **Show OpenFreebuds popup** on device connect
+- Popup strings translated for de / en / es / pt-BR / ru / tr_TR / zh-CN
+- About page credits the redesign
+
+Nothing here changes the on-device protocol or the licensing: this fork stays
+**GPL-3.0**, same as upstream.
+
+---
+
 This application allows to control HUAWEI FreeBuds earphone settings from PC. Check exact battery level, toggle noise cancellation, control built-in equalizer, change gestures, and all other in-device settings and features are now available without official mobile application.
 
 Features
